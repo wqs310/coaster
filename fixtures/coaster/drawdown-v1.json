@@ -1,0 +1,384 @@
+{
+  "schema_version": 1,
+  "decimal_comparison": {
+    "absolute_tolerance": "0.000000000001",
+    "display_decimal_places": 2,
+    "calculation_rounding": "ROUND_HALF_EVEN",
+    "display_rounding": "ROUND_HALF_UP"
+  },
+  "cases": [
+    {
+      "id": "spy_regression",
+      "ticker": "SPY",
+      "as_of": "2026-01-05",
+      "history_is_complete": false,
+      "prices": [
+        {
+          "trade_date": "2026-01-02",
+          "close": "700"
+        },
+        {
+          "trade_date": "2026-01-05",
+          "close": "616"
+        }
+      ],
+      "levels": [
+        "5",
+        "10",
+        "15",
+        "20"
+      ],
+      "expected": {
+        "ath_price": "700",
+        "ath_date": "2026-01-02",
+        "drawdown_pct": "-12",
+        "recovery_needed_pct": "13.636363636363636363636363636364",
+        "daily_change_pct": "-12",
+        "days_underwater": 3,
+        "market_status": "CORRECTION"
+      },
+      "plan": {
+        "state": "NEXT_LEVEL",
+        "reached": [
+          "5",
+          "10"
+        ],
+        "next_threshold": "15",
+        "target_price": "595",
+        "distance_to_threshold_pct": "3.409090909090909090909090909091"
+      },
+      "price_basis": "SPLIT_ADJUSTED_CLOSE"
+    },
+    {
+      "id": "equal_peak_resets_date",
+      "ticker": "QQQ",
+      "as_of": "2026-01-05",
+      "history_is_complete": true,
+      "prices": [
+        {
+          "trade_date": "2026-01-02",
+          "close": "100"
+        },
+        {
+          "trade_date": "2026-01-03",
+          "close": "80"
+        },
+        {
+          "trade_date": "2026-01-04",
+          "close": "100"
+        }
+      ],
+      "levels": [
+        "10"
+      ],
+      "expected": {
+        "ath_price": "100",
+        "ath_date": "2026-01-04",
+        "drawdown_pct": "0",
+        "recovery_needed_pct": "0",
+        "daily_change_pct": "25",
+        "days_underwater": 0,
+        "market_status": "AT_ATH"
+      },
+      "plan": {
+        "state": "NEXT_LEVEL",
+        "reached": [],
+        "next_threshold": "10",
+        "target_price": "90",
+        "distance_to_threshold_pct": "10"
+      },
+      "price_basis": "SPLIT_ADJUSTED_CLOSE"
+    },
+    {
+      "id": "new_peak",
+      "ticker": "QQQ",
+      "as_of": "2026-01-05",
+      "history_is_complete": false,
+      "prices": [
+        {
+          "trade_date": "2026-01-02",
+          "close": "100"
+        },
+        {
+          "trade_date": "2026-01-03",
+          "close": "110"
+        }
+      ],
+      "levels": [],
+      "expected": {
+        "ath_price": "110",
+        "ath_date": "2026-01-03",
+        "drawdown_pct": "0",
+        "recovery_needed_pct": "0",
+        "daily_change_pct": "10",
+        "days_underwater": 0,
+        "market_status": "AT_ATH"
+      },
+      "plan": {
+        "state": "NO_LEVELS",
+        "reached": [],
+        "next_threshold": null,
+        "target_price": null,
+        "distance_to_threshold_pct": null
+      },
+      "price_basis": "SPLIT_ADJUSTED_CLOSE"
+    },
+    {
+      "id": "exact_threshold",
+      "ticker": "QQQ",
+      "as_of": "2026-01-05",
+      "history_is_complete": false,
+      "prices": [
+        {
+          "trade_date": "2026-01-02",
+          "close": "100"
+        },
+        {
+          "trade_date": "2026-01-03",
+          "close": "90"
+        }
+      ],
+      "levels": [
+        "5",
+        "10",
+        "20"
+      ],
+      "expected": {
+        "drawdown_pct": "-10",
+        "recovery_needed_pct": "11.111111111111111111111111111111"
+      },
+      "plan": {
+        "state": "NEXT_LEVEL",
+        "reached": [
+          "5",
+          "10"
+        ],
+        "next_threshold": "20",
+        "target_price": "80",
+        "distance_to_threshold_pct": "11.111111111111111111111111111111"
+      },
+      "price_basis": "SPLIT_ADJUSTED_CLOSE"
+    },
+    {
+      "id": "just_above_threshold",
+      "ticker": "QQQ",
+      "as_of": "2026-01-05",
+      "history_is_complete": false,
+      "prices": [
+        {
+          "trade_date": "2026-01-02",
+          "close": "100"
+        },
+        {
+          "trade_date": "2026-01-03",
+          "close": "90.000000000000000001"
+        }
+      ],
+      "levels": [
+        "10"
+      ],
+      "expected": {
+        "ath_price": "100"
+      },
+      "plan": {
+        "state": "NEXT_LEVEL",
+        "reached": [],
+        "next_threshold": "10",
+        "target_price": "90"
+      },
+      "price_basis": "SPLIT_ADJUSTED_CLOSE"
+    },
+    {
+      "id": "all_levels_reached",
+      "ticker": "QQQ",
+      "as_of": "2026-01-05",
+      "history_is_complete": false,
+      "prices": [
+        {
+          "trade_date": "2026-01-02",
+          "close": "100"
+        },
+        {
+          "trade_date": "2026-01-03",
+          "close": "50"
+        }
+      ],
+      "levels": [
+        "10",
+        "20",
+        "40"
+      ],
+      "expected": {
+        "drawdown_pct": "-50",
+        "recovery_needed_pct": "100"
+      },
+      "plan": {
+        "state": "ALL_LEVELS_REACHED",
+        "reached": [
+          "10",
+          "20",
+          "40"
+        ],
+        "next_threshold": null,
+        "target_price": null,
+        "distance_to_threshold_pct": null
+      },
+      "price_basis": "SPLIT_ADJUSTED_CLOSE"
+    },
+    {
+      "id": "single_close",
+      "ticker": "QQQ",
+      "as_of": "2026-01-05",
+      "history_is_complete": false,
+      "prices": [
+        {
+          "trade_date": "2026-01-02",
+          "close": "50"
+        }
+      ],
+      "levels": [
+        "5"
+      ],
+      "expected": {
+        "previous_close": null,
+        "daily_change_pct": null,
+        "drawdown_pct": "0",
+        "recovery_needed_pct": "0",
+        "days_underwater": 0
+      },
+      "plan": {
+        "state": "NEXT_LEVEL",
+        "reached": [],
+        "next_threshold": "5",
+        "target_price": "47.5",
+        "distance_to_threshold_pct": "5"
+      },
+      "price_basis": "SPLIT_ADJUSTED_CLOSE"
+    },
+    {
+      "id": "split_normalized",
+      "ticker": "QQQ",
+      "as_of": "2026-01-05",
+      "history_is_complete": false,
+      "prices": [
+        {
+          "trade_date": "2026-01-02",
+          "close": "50"
+        },
+        {
+          "trade_date": "2026-01-03",
+          "close": "50"
+        }
+      ],
+      "levels": [
+        "10"
+      ],
+      "expected": {
+        "drawdown_pct": "0",
+        "recovery_needed_pct": "0",
+        "ath_date": "2026-01-03"
+      },
+      "plan": {
+        "state": "NEXT_LEVEL",
+        "reached": [],
+        "next_threshold": "10",
+        "target_price": "45",
+        "distance_to_threshold_pct": "10"
+      },
+      "price_basis": "SPLIT_ADJUSTED_CLOSE"
+    },
+    {
+      "id": "cash_dividend_price_decline",
+      "ticker": "QQQ",
+      "as_of": "2026-01-05",
+      "history_is_complete": false,
+      "prices": [
+        {
+          "trade_date": "2026-01-02",
+          "close": "100"
+        },
+        {
+          "trade_date": "2026-01-03",
+          "close": "99"
+        }
+      ],
+      "levels": [
+        "0.5",
+        "1",
+        "2"
+      ],
+      "expected": {
+        "drawdown_pct": "-1",
+        "recovery_needed_pct": "1.010101010101010101010101010101"
+      },
+      "plan": {
+        "state": "NEXT_LEVEL",
+        "reached": [
+          "0.5",
+          "1"
+        ],
+        "next_threshold": "2",
+        "target_price": "98"
+      },
+      "price_basis": "SPLIT_ADJUSTED_CLOSE"
+    }
+  ],
+  "invalid_cases": [
+    {
+      "id": "empty_history",
+      "prices": []
+    },
+    {
+      "id": "zero_price",
+      "prices": [
+        {
+          "trade_date": "2026-01-02",
+          "close": "0"
+        }
+      ]
+    },
+    {
+      "id": "duplicate_date",
+      "prices": [
+        {
+          "trade_date": "2026-01-02",
+          "close": "100"
+        },
+        {
+          "trade_date": "2026-01-02",
+          "close": "90"
+        }
+      ]
+    },
+    {
+      "id": "future_date",
+      "prices": [
+        {
+          "trade_date": "2027-01-02",
+          "close": "100"
+        }
+      ]
+    }
+  ],
+  "invalid_thresholds": [
+    [
+      "0"
+    ],
+    [
+      "100"
+    ],
+    [
+      "-1"
+    ],
+    [
+      "10",
+      "10.0"
+    ],
+    [
+      "NaN"
+    ],
+    [
+      "bad"
+    ]
+  ]
+}
