@@ -103,7 +103,7 @@ test('calendar days remain correct across DST, leap days, short years and timezo
 
 test('rejects malformed dates, flags, prices and thresholds instead of coercing them', () => {
   for (const value of ['2026-02-29', '2026-04-31', '0000-01-01', '10000-01-01', '2026-1-02',
-    '2026-01-02T00:00:00Z', '2026-00-01', '2026-13-01', new Date(), null]) {
+    '2026-01-02T00:00:00Z', '2026-01-02\n', '2026-00-01', '2026-13-01', new Date(), null]) {
     assert.throws(() => last([{ trade_date: value, close: '100' }]));
   }
   for (const value of [true, false, null, NaN, Infinity, 1.1, Number.MAX_SAFE_INTEGER + 1,

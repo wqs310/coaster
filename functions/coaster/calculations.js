@@ -10,7 +10,7 @@ const CLASSIFICATIONS = Object.freeze([
 
 /** Parse an exchange-local calendar date without local timezone conversion. */
 function calendarDay(value) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+  if (typeof value !== 'string' || value.length !== 10 || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     throw new TypeError('Expected an ISO exchange-local date');
   }
   const [year, month, day] = value.split('-').map(Number);
