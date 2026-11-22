@@ -88,10 +88,10 @@ const identities = new Map([...REFERENCE_INSTRUMENTS,
   usSecurity('AMZN', 'Amazon', 'STOCK'),
 ].map(instrument => [instrument.instrument_id, instrument]));
 const INSTRUMENTS = Object.freeze(selected.map(id => identities.get(id)));
-// Keep pending choices commented out until reviewed histories are available.
+// VTI is visible by request while awaiting data; other pending choices stay hidden.
 const POPULAR_TICKERS = Object.freeze([
-  'spy', 'qqq', 'iwm',
-  // 'vti', 'aapl', 'msft', 'nvda', 'meta', 'googl', 'tsla', 'amzn',
+  'spy', 'qqq', 'iwm', 'vti',
+  // 'aapl', 'msft', 'nvda', 'meta', 'googl', 'tsla', 'amzn',
   // 'csi300', 'shanghai', 'hsi', 'hstech',
 ]);
 const RETIRED_TICKERS = Object.freeze(REFERENCE_INSTRUMENTS.filter(i => !selected.includes(i.instrument_id)).map(i => i.instrument_id));

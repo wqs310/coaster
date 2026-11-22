@@ -48,10 +48,10 @@ test('catalog and custom identities remain immutable and do not certify lifetime
   assert.throws(() => createInstrument({ ...custom, timezone: '+05:00' }));
 });
 
-test('website preserves fifteen selected identities but shows only the three with data', () => {
+test('website preserves fifteen selected identities and includes VTI while its data is pending', () => {
   const requested = ['spy', 'qqq', 'iwm', 'vti', 'aapl', 'msft', 'nvda', 'meta', 'googl', 'tsla', 'amzn', 'csi300', 'shanghai', 'hsi', 'hstech'];
   assert.deepEqual(INSTRUMENTS.map(i => i.instrument_id), requested);
-  assert.deepEqual(POPULAR_TICKERS, ['spy', 'qqq', 'iwm']);
+  assert.deepEqual(POPULAR_TICKERS, ['spy', 'qqq', 'iwm', 'vti']);
   assert.deepEqual(catalog.RETIRED_TICKERS, ['spx', 'ndx', 'chinext', 'star50', 'voo', 'dia']);
   for (const id of ['meta', 'googl', 'tsla', 'amzn']) {
     const item = INSTRUMENTS.find(i => i.instrument_id === id);
