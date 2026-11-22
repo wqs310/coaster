@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import decimals from '../../functions/coaster/decimal.js';
 import * as browser from '../../fixtures/coaster/reference/legacy-plan.mjs';
+import * as website from '../../public/coaster/plan.js';
 
 const { decimal } = decimals;
 const NUMERIC = new Set(['close_price', 'previous_close', 'ath_price', 'drawdown_pct',
@@ -38,5 +39,20 @@ export function assertBrowserPlan(snapshot, server, levels, label) {
     const distance = decimal(plan.distance.n.toString()).div(plan.distance.d.toString());
     assert.ok(target.eq(decimal(server.target_price)), `${label}: browser target`);
     assert.ok(distance.minus(server.distance_to_threshold_pct).abs().lte('1e-40'), `${label}: browser distance`);
+  }
+}
+
+/** Production browser adapter must match the contract exactly, without tolerance. */
+export function assertWebsitePlan(snapshot, server, levels, label) {
+  const plan = website.calculatePlan(snapshot.close_price, snapshot.ath_price,
+    levels.map(value => ({ value: String(value), enabled: true })));
+  assert.equal(plan.state, server.state, label + ': website state');
+  assert.deepEqual(plan.reached.map(v => decimal(v).toString()), server.reached.map(v => decimal(v).toString()), label + ': website reached');
+  for (const [key, expected] of [['nextThreshold', server.next_threshold], ['targetPrice', server.target_price], ['distance', server.distance_to_threshold_pct]]) {
+    if (expected === null) assert.equal(plan[key], null, label + ': website ' + key);
+    else {
+      const actual = key === 'nextThreshold' ? decimal(plan[key]) : decimal(plan[key].n.toString()).div(plan[key].d.toString());
+      assert.ok(actual.eq(decimal(expected)), label + ': website ' + key);
+    }
   }
 }

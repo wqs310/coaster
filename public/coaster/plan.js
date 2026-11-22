@@ -1,14 +1,16 @@
-// Exact rational arithmetic for local plans. Rounding happens only for display.
+// Plans use the validated 50-digit Python-compatible engine. Rational values
+// retain exact input text and display rounding independently of calculation.
+import { calculatePlan as calculateContractPlan } from './engine.js';
 export const DEFAULT_LEVELS = ["5", "10", "15", "20", "25", "30", "40"];
 export const STORAGE_KEY = "coaster.plan.v1";
 const LEGACY_STORAGE_KEY = "coaster.spy.plan.v1"; // Read-only compatibility for existing SPY preferences.
 
-export function decimal(text) {
-  if (typeof text !== "string" || text.length > 200) throw new Error("Enter a number.");
+function parseDecimal(text, internal = false) {
+  if (typeof text !== "string" || text.length > (internal ? 1000 : 200)) throw new Error("Enter a number.");
   const match = text.trim().match(/^([+-]?)(\d+(?:\.\d*)?|\.\d+)(?:e([+-]?\d+))?$/i);
   if (!match) throw new Error("Enter a valid number.");
   const exponent = Number(match[3] || 0);
-  if (Math.abs(exponent) > 200) throw new Error("Number is outside the supported range.");
+  if (Math.abs(exponent) > (internal ? 1000 : 200)) throw new Error("Number is outside the supported range.");
   const [whole, fraction = ""] = match[2].split(".");
   let n = BigInt((whole || "0") + fraction) * (match[1] === "-" ? -1n : 1n);
   let scale = fraction.length - exponent;
@@ -16,14 +18,8 @@ export function decimal(text) {
   return { n, d: 10n ** BigInt(scale) };
 }
 
-const integer = (n) => ({ n: BigInt(n), d: 1n });
+export const decimal = text => parseDecimal(text);
 const compare = (a, b) => a.n * b.d < b.n * a.d ? -1 : a.n * b.d > b.n * a.d ? 1 : 0;
-const subtract = (a, b) => ({ n: a.n * b.d - b.n * a.d, d: a.d * b.d });
-const multiply = (a, b) => ({ n: a.n * b.n, d: a.d * b.d });
-const divide = (a, b) => {
-  if (b.n === 0n) throw new Error("Cannot divide by zero.");
-  return { n: a.n * b.d, d: a.d * b.n };
-};
 
 export function normalizeLevel(text) {
   let { n, d } = decimal(text);
@@ -31,7 +27,9 @@ export function normalizeLevel(text) {
   while (d > 1n && n % 10n === 0n) { n /= 10n; d /= 10n; }
   const scale = d.toString().length - 1;
   const digits = n.toString().padStart(scale + 1, "0");
-  return scale ? digits.slice(0, -scale) + "." + digits.slice(-scale) : digits;
+  const fixed = scale ? digits.slice(0, -scale) + "." + digits.slice(-scale) : digits;
+  if (fixed.length > 200) throw new Error("Level is outside the supported range.");
+  return fixed;
 }
 
 export function validateLevels(levels) {
@@ -53,17 +51,11 @@ export function calculatePlan(closeText, peakText, configured) {
   const close = decimal(closeText), peak = decimal(peakText);
   if (close.n <= 0n || peak.n <= 0n || compare(close, peak) > 0) throw new Error("Invalid closing prices.");
   const levels = validateLevels(configured).filter(level => level.enabled);
-  const reached = [], remaining = [];
-  for (const { value } of levels) {
-    const target = divide(multiply(peak, subtract(integer(100), decimal(value))), integer(100));
-    (compare(close, target) <= 0 ? reached : remaining).push({ value, target });
-  }
-  if (!levels.length) return { state: "NO_LEVELS", reached: [] };
-  if (!remaining.length) return { state: "ALL_LEVELS_REACHED", reached: reached.map(l => l.value) };
-  const next = remaining[0];
-  return { state: "NEXT_LEVEL", reached: reached.map(l => l.value), nextThreshold: next.value,
-    targetPrice: next.target,
-    distance: multiply(divide(subtract(close, next.target), close), integer(100)) };
+  const plan = calculateContractPlan({ close_price: closeText, ath_price: peakText }, levels.map(level => level.value));
+  return { state: plan.state, reached: plan.reached.map(normalizeLevel),
+    nextThreshold: plan.next_threshold === null ? null : normalizeLevel(plan.next_threshold),
+    targetPrice: plan.target_price === null ? null : parseDecimal(plan.target_price, true),
+    distance: plan.distance_to_threshold_pct === null ? null : parseDecimal(plan.distance_to_threshold_pct, true) };
 }
 
 export function formatNumber(value, places = 2, signed = false) {
