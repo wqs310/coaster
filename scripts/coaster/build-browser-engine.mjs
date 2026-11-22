@@ -22,6 +22,20 @@ export function browserEngineFiles() {
     files.set(destination, Buffer.from(`// Generated from ${sourcePath}; SHA-256 ${digest}.\n// Run npm run build:coaster-engine after reviewing calculation changes.\n` + converted));
   }
   // Byte-for-byte copies of the installed pinned ESM distribution and MIT licence.
+  for (const [sourcePath, destination, replacements] of [
+    ['functions/coaster/dates.js', 'engine-dates.js', []],
+    ['functions/coaster/calendar.js', 'engine-calendar.js', [["const { day, timestamp, localDay } = require('./dates');", "import { day, timestamp, localDay } from './engine-dates.js';"]]],
+    ['functions/coaster/snapshot.js', 'engine-snapshot.js', [
+      ["const { calculateHistory } = require('./calculations');", "import { calculateHistory } from './engine.js';"],
+      ["const { day } = require('./dates');", "import { day } from './engine-dates.js';"],
+      ["const { decimal } = require('./decimal');", "import { decimal } from './engine-decimal.js';"]]],
+  ]) {
+    const original = readFileSync(path.join(root, sourcePath), 'utf8');
+    let converted = original;
+    for (const [from, to] of replacements) converted = replaceOnce(converted, from, to);
+    converted = converted.replace('module.exports = ', 'export ');
+    files.set('public/coaster/' + destination, Buffer.from(`// Generated from ${sourcePath}; SHA-256 ${createHash('sha256').update(original).digest('hex')}.\n` + converted));
+  }
   files.set('public/coaster/vendor/decimal.js', readFileSync(path.join(dependency, 'decimal.mjs')));
   files.set('public/coaster/vendor/LICENCE.md', readFileSync(path.join(dependency, 'LICENCE.md')));
   return files;
