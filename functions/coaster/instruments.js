@@ -4,7 +4,7 @@ const REQUIRED = Object.freeze(['instrument_id', 'display_symbol', 'display_name
   'instrument_type', 'region', 'currency', 'timezone', 'unit', 'price_basis']);
 const OPTIONAL = Object.freeze(['exchange', 'calendar', 'provider_name', 'provider_symbol', 'history_start_date']);
 const DEFAULT_PRIMARY_INSTRUMENT = 'spy';
-const POPULAR_TICKERS = Object.freeze(['spy', 'qqq', 'voo', 'iwm', 'dia', 'vti', 'aapl', 'msft', 'nvda']);
+const REFERENCE_POPULAR_TICKERS = Object.freeze(['spy', 'qqq', 'voo', 'iwm', 'dia', 'vti', 'aapl', 'msft', 'nvda']);
 
 function normalizeTicker(value) {
   if (typeof value !== 'string') throw new TypeError('Invalid ticker');
@@ -57,7 +57,7 @@ function usSecurity(symbol, name, kind = 'ETF') {
     timezone: 'America/New_York', unit: 'USD', price_basis: 'SPLIT_ADJUSTED_CLOSE' });
 }
 
-const INSTRUMENTS = Object.freeze([
+const REFERENCE_INSTRUMENTS = Object.freeze([
   index('spx', 'SPX', 'S&P 500', 'US', 'USD', 'America/New_York'),
   usSecurity('SPY', 'SPDR S&P 500 ETF Trust'),
   index('ndx', 'NDX', 'Nasdaq 100', 'US', 'USD', 'America/New_York'),
@@ -77,5 +77,25 @@ const INSTRUMENTS = Object.freeze([
   usSecurity('NVDA', 'NVIDIA', 'STOCK'),
 ]);
 
+// The frozen migration catalog remains available to explicit offline reference
+// tools. The website and active configuration use only the selected catalog.
+const selected = ['spy', 'qqq', 'iwm', 'vti', 'aapl', 'msft', 'nvda', 'meta', 'googl', 'tsla', 'amzn',
+  'csi300', 'shanghai', 'hsi', 'hstech'];
+const identities = new Map([...REFERENCE_INSTRUMENTS,
+  usSecurity('META', 'Meta Platforms', 'STOCK'),
+  usSecurity('GOOGL', 'Alphabet Class A', 'STOCK'),
+  usSecurity('TSLA', 'Tesla', 'STOCK'),
+  usSecurity('AMZN', 'Amazon', 'STOCK'),
+].map(instrument => [instrument.instrument_id, instrument]));
+const INSTRUMENTS = Object.freeze(selected.map(id => identities.get(id)));
+// Keep pending choices commented out until reviewed histories are available.
+const POPULAR_TICKERS = Object.freeze([
+  'spy', 'qqq', 'iwm',
+  // 'vti', 'aapl', 'msft', 'nvda', 'meta', 'googl', 'tsla', 'amzn',
+  // 'csi300', 'shanghai', 'hsi', 'hstech',
+]);
+const RETIRED_TICKERS = Object.freeze(REFERENCE_INSTRUMENTS.filter(i => !selected.includes(i.instrument_id)).map(i => i.instrument_id));
+
 module.exports = { DEFAULT_PRIMARY_INSTRUMENT, POPULAR_TICKERS, INSTRUMENTS,
+  REFERENCE_INSTRUMENTS, REFERENCE_POPULAR_TICKERS, RETIRED_TICKERS,
   normalizeTicker, validateInstrument, createInstrument };
