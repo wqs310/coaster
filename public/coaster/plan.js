@@ -1,6 +1,7 @@
 // Plans use the validated 50-digit Python-compatible engine. Rational values
 // retain exact input text and display rounding independently of calculation.
 import { calculatePlan as calculateContractPlan } from './engine.js';
+import { calculateEpisodePlan as episodeContractPlan } from './engine-episode.js';
 export const DEFAULT_LEVELS = ["5", "10", "15", "20", "25", "30", "40"];
 export const STORAGE_KEY = "coaster.plan.v1";
 const LEGACY_STORAGE_KEY = "coaster.spy.plan.v1"; // Read-only compatibility for existing SPY preferences.
@@ -53,6 +54,19 @@ export function calculatePlan(closeText, peakText, configured) {
   const levels = validateLevels(configured).filter(level => level.enabled);
   const plan = calculateContractPlan({ close_price: closeText, ath_price: peakText }, levels.map(level => level.value));
   return { state: plan.state, reached: plan.reached.map(normalizeLevel),
+    nextThreshold: plan.next_threshold === null ? null : normalizeLevel(plan.next_threshold),
+    targetPrice: plan.target_price === null ? null : parseDecimal(plan.target_price, true),
+    distance: plan.distance_to_threshold_pct === null ? null : parseDecimal(plan.distance_to_threshold_pct, true) };
+}
+
+export function calculateEpisodePlan(snapshot, episode, configured) {
+  const levels = validateLevels(configured).filter(level => level.enabled);
+  if (!episode) return { ...calculatePlan(snapshot.close_price, snapshot.ath_price, configured),
+    historyAvailable: false, previouslyReached: [], reachedOn: {} };
+  const plan = episodeContractPlan(snapshot, episode, levels.map(level => level.value));
+  return { state: plan.state, historyAvailable: true, reached: plan.reached.map(normalizeLevel),
+    previouslyReached: plan.previously_reached.map(normalizeLevel),
+    reachedOn: Object.fromEntries(Object.entries(plan.reached_on).map(([level, date]) => [normalizeLevel(level), date])),
     nextThreshold: plan.next_threshold === null ? null : normalizeLevel(plan.next_threshold),
     targetPrice: plan.target_price === null ? null : parseDecimal(plan.target_price, true),
     distance: plan.distance_to_threshold_pct === null ? null : parseDecimal(plan.distance_to_threshold_pct, true) };

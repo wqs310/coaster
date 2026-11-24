@@ -25,6 +25,10 @@ export function browserEngineFiles() {
   for (const [sourcePath, destination, replacements] of [
     ['functions/coaster/dates.js', 'engine-dates.js', []],
     ['functions/coaster/calendar.js', 'engine-calendar.js', [["const { day, timestamp, localDay } = require('./dates');", "import { day, timestamp, localDay } from './engine-dates.js';"]]],
+    ['functions/coaster/drawdown-episode.js', 'engine-episode.js', [
+      ["const { calculatePlan } = require('./calculations');", "import { calculatePlan } from './engine.js';"],
+      ["const { decimal, decimalString } = require('./decimal');", "import { decimal, decimalString } from './engine-decimal.js';"],
+      ["const { day } = require('./dates');", "import { day } from './engine-dates.js';"]]],
     ['functions/coaster/snapshot.js', 'engine-snapshot.js', [
       ["const { calculateHistory } = require('./calculations');", "import { calculateHistory } from './engine.js';"],
       ["const { day } = require('./dates');", "import { day } from './engine-dates.js';"],
