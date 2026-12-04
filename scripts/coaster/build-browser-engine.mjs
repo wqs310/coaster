@@ -42,6 +42,22 @@ export function browserEngineFiles() {
   }
   files.set('public/coaster/vendor/decimal.js', readFileSync(path.join(dependency, 'decimal.mjs')));
   files.set('public/coaster/vendor/LICENCE.md', readFileSync(path.join(dependency, 'LICENCE.md')));
+  // Reuse the already-tested recovery implementation in the database reader.
+  const analytics = readFileSync(path.join(root, 'scripts/coaster/yahoo-history-analytics.mjs'), 'utf8');
+  let browserAnalytics = analytics;
+  for (const [from, to] of [
+    ["import engine from '../../functions/coaster/calculations.js';", "import * as engine from './engine.js';"],
+    ["import episodes from '../../functions/coaster/drawdown-episode.js';", "import * as episodes from './engine-episode.js';"],
+    ["import decimals from '../../functions/coaster/decimal.js';", "import * as decimals from './engine-decimal.js';"],
+    ["import snapshots from '../../functions/coaster/snapshot.js';", "import * as snapshots from './engine-snapshot.js';"],
+  ]) browserAnalytics = replaceOnce(browserAnalytics, from, to);
+  files.set('public/coaster/engine-history.js', Buffer.from('// Generated from scripts/coaster/yahoo-history-analytics.mjs.\n' + browserAnalytics));
+  const calendar = JSON.parse(readFileSync(path.join(root, 'functions/coaster/config/us-equity-1993-2026.json')));
+  const extension = JSON.parse(readFileSync(path.join(root, 'functions/coaster/config/us-equity-2027.json')));
+  const calendarStart = calendar.sessions.filter(s => s.trade_date < calendar.coverage_end.slice(0, 4) + '-01-01').at(-1).trade_date;
+  files.set('public/coaster/market-calendar.json', Buffer.from(JSON.stringify({ ...calendar, coverage_start: calendarStart,
+    coverage_end: extension.coverage_end, source_references: [...calendar.source_references, ...extension.source_references],
+    sessions: [...calendar.sessions, ...extension.sessions].filter(s => s.trade_date >= calendarStart) }) + '\n'));
   return files;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
