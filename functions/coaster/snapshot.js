@@ -12,7 +12,7 @@ function validateSnapshot(snapshot) {
     if (typeof snapshot[key] !== 'string') throw new Error('Invalid financial type'); decimal(snapshot[key]);
   }
   const close = decimal(snapshot.close_price), peak = decimal(snapshot.ath_price);
-  if (close.lte(0) || peak.lt(close) || snapshot.ath_date > snapshot.trade_date || snapshot.ath_is_verified !== false
+  if (close.lte(0) || peak.lt(close) || snapshot.ath_date > snapshot.trade_date || typeof snapshot.ath_is_verified !== 'boolean'
     || !Number.isSafeInteger(snapshot.days_underwater)
     || snapshot.days_underwater !== (Date.parse(snapshot.trade_date + 'T00:00:00Z') - Date.parse(snapshot.ath_date + 'T00:00:00Z')) / 86400000
     || !decimal(snapshot.drawdown_pct).eq(close.minus(peak).div(peak).times(100))

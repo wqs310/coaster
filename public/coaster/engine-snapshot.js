@@ -1,4 +1,4 @@
-// Generated from functions/coaster/snapshot.js; SHA-256 312430aabbcf33185f45a8a0f779ad277feb5d2619248434072004d893462d54.
+// Generated from functions/coaster/snapshot.js; SHA-256 b27fe233fb0012104bc9717d1762edd25fa8e380524814440273499f940009b2.
 'use strict';
 import { calculateHistory } from './engine.js';
 import { day } from './engine-dates.js';
@@ -13,7 +13,7 @@ function validateSnapshot(snapshot) {
     if (typeof snapshot[key] !== 'string') throw new Error('Invalid financial type'); decimal(snapshot[key]);
   }
   const close = decimal(snapshot.close_price), peak = decimal(snapshot.ath_price);
-  if (close.lte(0) || peak.lt(close) || snapshot.ath_date > snapshot.trade_date || snapshot.ath_is_verified !== false
+  if (close.lte(0) || peak.lt(close) || snapshot.ath_date > snapshot.trade_date || typeof snapshot.ath_is_verified !== 'boolean'
     || !Number.isSafeInteger(snapshot.days_underwater)
     || snapshot.days_underwater !== (Date.parse(snapshot.trade_date + 'T00:00:00Z') - Date.parse(snapshot.ath_date + 'T00:00:00Z')) / 86400000
     || !decimal(snapshot.drawdown_pct).eq(close.minus(peak).div(peak).times(100))
