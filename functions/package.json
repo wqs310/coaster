@@ -1,0 +1,13 @@
+{
+  "name": "coaster-engine",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "decimal.js": "10.6.0"
+  }
+}

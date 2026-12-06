@@ -8,7 +8,7 @@ function replaceOnce(source, from, to) {
   if (source.split(from).length !== 2) throw new Error('Calculation module shape changed; review the browser export before rebuilding');
   return source.replace(from, to);
 }
-export function browserEngineFiles() {
+export function browserEngineFiles({ includeCalendar = true } = {}) {
   const dependency = path.join(root, 'functions/node_modules/decimal.js');
   if (JSON.parse(readFileSync(path.join(dependency, 'package.json'))).version !== '10.6.0') throw new Error('Expected pinned decimal.js 10.6.0');
   const files = new Map();
@@ -52,21 +52,24 @@ export function browserEngineFiles() {
     ["import snapshots from '../../functions/coaster/snapshot.js';", "import * as snapshots from './engine-snapshot.js';"],
   ]) browserAnalytics = replaceOnce(browserAnalytics, from, to);
   files.set('public/coaster/engine-history.js', Buffer.from('// Generated from scripts/coaster/yahoo-history-analytics.mjs.\n' + browserAnalytics));
+  if (includeCalendar) {
   const calendar = JSON.parse(readFileSync(path.join(root, 'functions/coaster/config/us-equity-1993-2026.json')));
   const extension = JSON.parse(readFileSync(path.join(root, 'functions/coaster/config/us-equity-2027.json')));
   const calendarStart = calendar.sessions.filter(s => s.trade_date < calendar.coverage_end.slice(0, 4) + '-01-01').at(-1).trade_date;
   files.set('public/coaster/market-calendar.json', Buffer.from(JSON.stringify({ ...calendar, coverage_start: calendarStart,
     coverage_end: extension.coverage_end, source_references: [...calendar.source_references, ...extension.source_references],
     sessions: [...calendar.sessions, ...extension.sessions].filter(s => s.trade_date >= calendarStart) }) + '\n'));
+  }
   return files;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const check = process.argv.slice(2);
-  if (check.length && (check.length !== 1 || check[0] !== '--check')) throw new Error('Use no arguments to build, or --check to verify');
-  for (const [name, bytes] of browserEngineFiles()) {
-    if (check.length) {
+  const args = process.argv.slice(2);
+  if (new Set(args).size !== args.length || args.some(a => !['--check', '--math-only'].includes(a))) throw new Error('Use --check and/or --math-only');
+  const check = args.includes('--check');
+  for (const [name, bytes] of browserEngineFiles({ includeCalendar: !args.includes('--math-only') })) {
+    if (check) {
       if (!readFileSync(path.join(root, name)).equals(bytes)) throw new Error('Stale browser calculation artifact: ' + name);
     } else { mkdirSync(path.dirname(path.join(root, name)), { recursive: true }); writeFileSync(path.join(root, name), bytes); }
   }
-  console.log(check.length ? 'Browser engine matches the validated source and pinned decimal.js.' : 'Built browser engine from validated source and pinned decimal.js.');
+  console.log(check ? 'Browser engine matches the validated source and pinned decimal.js.' : 'Built browser engine from validated source and pinned decimal.js.');
 }

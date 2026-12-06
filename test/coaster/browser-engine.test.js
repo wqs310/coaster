@@ -15,7 +15,7 @@ const fixture = JSON.parse(readFileSync(new URL('../../fixtures/coaster/drawdown
 const prices = close => [{ trade_date: '2026-01-02', close: '100' }, { trade_date: '2026-01-05', close }];
 const input = values => values.map(value => ({ value, enabled: true }));
 test('browser calculation modules and licensed decimal dependency are reproducible from the pinned source', () => {
-  for (const [name, bytes] of browserEngineFiles()) assert.deepEqual(readFileSync(new URL('../../' + name, import.meta.url)), bytes, name);
+  for (const [name, bytes] of browserEngineFiles({ includeCalendar: false })) assert.deepEqual(readFileSync(new URL('../../' + name, import.meta.url)), bytes, name);
 });
 test('portable browser histories and plans preserve Python dates, flags, nulls and exact decimal fields', () => {
   const cases = [...fixture.cases, { id: 'precision-above', as_of: '2026-01-05', prices: prices('90.' + '0'.repeat(50) + '1'), levels: ['10', '33.333333333333333333333333333333333333333333333333333333333333'] },

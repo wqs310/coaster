@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "fixture_sha256": "3947c8f4873803595b09af3548e60a5e214d2f986adfc56e8217d31b40567b57",
+  "python_calculations_sha256": "741214bddbb355cdd1240ad4e5f4a28bab3825754d4299e82465d8ffd3424eb7",
+  "python_instruments_sha256": "8dc89cb2a0cc37368501810da4fd66ee4c75af5f3a18be2f4f3a0e8c264554bf",
+  "browser_plan_sha256": "f97c13ce86a4c66bed5c54980e0572b3740ebd330d6948990809ddda4252db74"
+}
