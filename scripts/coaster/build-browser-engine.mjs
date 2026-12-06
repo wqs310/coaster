@@ -53,12 +53,12 @@ export function browserEngineFiles({ includeCalendar = true } = {}) {
   ]) browserAnalytics = replaceOnce(browserAnalytics, from, to);
   files.set('public/coaster/engine-history.js', Buffer.from('// Generated from scripts/coaster/yahoo-history-analytics.mjs.\n' + browserAnalytics));
   if (includeCalendar) {
-  const calendar = JSON.parse(readFileSync(path.join(root, 'functions/coaster/config/us-equity-1993-2026.json')));
-  const extension = JSON.parse(readFileSync(path.join(root, 'functions/coaster/config/us-equity-2027.json')));
-  const calendarStart = calendar.sessions.filter(s => s.trade_date < calendar.coverage_end.slice(0, 4) + '-01-01').at(-1).trade_date;
-  files.set('public/coaster/market-calendar.json', Buffer.from(JSON.stringify({ ...calendar, coverage_start: calendarStart,
-    coverage_end: extension.coverage_end, source_references: [...calendar.source_references, ...extension.source_references],
-    sessions: [...calendar.sessions, ...extension.sessions].filter(s => s.trade_date >= calendarStart) }) + '\n'));
+    const calendar = JSON.parse(readFileSync(path.join(root, 'functions/coaster/config/us-equity-1993-2026.json')));
+    const extension = JSON.parse(readFileSync(path.join(root, 'functions/coaster/config/us-equity-2027.json')));
+    const calendarStart = calendar.sessions.filter(s => s.trade_date < calendar.coverage_end.slice(0, 4) + '-01-01').at(-1).trade_date;
+    files.set('public/coaster/market-calendar.json', Buffer.from(JSON.stringify({ ...calendar, coverage_start: calendarStart,
+      coverage_end: extension.coverage_end, source_references: [...calendar.source_references, ...extension.source_references],
+      sessions: [...calendar.sessions, ...extension.sessions].filter(s => s.trade_date >= calendarStart) }) + '\n'));
   }
   return files;
 }
